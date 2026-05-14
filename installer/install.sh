@@ -5,14 +5,49 @@
 
 set -eu
 
-TARGET_ROOT="${1:-}"
+TARGET_ROOT=""
+DRY_RUN=false
+for arg in "$@"; do
+	case "$arg" in
+		--dry-run)
+			DRY_RUN=true
+			;;
+		*)
+			if [ -z "$TARGET_ROOT" ]; then
+				TARGET_ROOT="$arg"
+			fi
+			;;
+	esac
+done
+
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TEMPLATES_ROOT="$REPO_ROOT/templates"
 MANIFEST_FILE="$REPO_ROOT/install-manifest.json"
 
 if [ -z "$TARGET_ROOT" ]; then
-	echo "Usage: sh installer/install.sh <path-to-mlite-root>"
-	exit 1
+	for candidate in \
+		"$REPO_ROOT/../mLite-6.3.0" \
+		"$REPO_ROOT/../mlite-6.3.0" \
+		"$REPO_ROOT/../mLite" \
+		"$REPO_ROOT/../mlite" \
+		"$REPO_ROOT/.." \
+		"$(pwd)"; do
+		if [ -d "$candidate" ] && [ -f "$candidate/index.php" ]; then
+			TARGET_ROOT="$candidate"
+			break
+		fi
+	done
+
+	if [ -z "$TARGET_ROOT" ]; then
+		echo "mLite root tidak terdeteksi otomatis."
+		printf "Masukkan path root mLite: "
+		IFS= read -r TARGET_ROOT
+	fi
+
+	if [ -z "$TARGET_ROOT" ]; then
+		echo "Usage: sh installer/install.sh <path-to-mlite-root> [--dry-run]"
+		exit 1
+	fi
 fi
 
 if [ ! -d "$TARGET_ROOT" ]; then
@@ -30,26 +65,40 @@ if [ ! -f "$MANIFEST_FILE" ]; then
 	exit 1
 fi
 
-BACKUP_DIR="$TARGET_ROOT/.ai-backup/$(date +%Y%m%d-%H%M%S)"
-mkdir -p "$BACKUP_DIR"
+if [ "$DRY_RUN" = true ]; then
+	echo "[mlite-ai-native] DRY-RUN mode - preview only, no changes will be made"
+	BACKUP_DIR=""
+else
+	BACKUP_DIR="$TARGET_ROOT/.ai-backup/$(date +%Y%m%d-%H%M%S)"
+	mkdir -p "$BACKUP_DIR"
+fi
 
 echo "[mlite-ai-native] Install ke: $TARGET_ROOT"
 
 copy_managed_file() {
 	SRC="$1"
 	DEST="$2"
+	DEST_RELATIVE=$(echo "$DEST" | sed "s|$TARGET_ROOT/||")
+
+	if [ "$DRY_RUN" = true ]; then
+		if [ -f "$DEST" ]; then
+			echo "  [DRY-RUN] backup: $DEST_RELATIVE"
+		fi
+		echo "  [DRY-RUN] install: $DEST_RELATIVE"
+		return
+	fi
 
 	DEST_DIR="$(dirname "$DEST")"
 	mkdir -p "$DEST_DIR"
 
 	if [ -f "$DEST" ]; then
-		mkdir -p "$BACKUP_DIR/$(dirname "$2" | sed "s|$TARGET_ROOT/||")"
-		cp "$DEST" "$BACKUP_DIR/$(echo "$2" | sed "s|$TARGET_ROOT/||")"
-		echo "  backup: $(echo "$2" | sed "s|$TARGET_ROOT/||")"
+		mkdir -p "$BACKUP_DIR/$(dirname "$DEST_RELATIVE")"
+		cp "$DEST" "$BACKUP_DIR/$DEST_RELATIVE"
+		echo "  backup: $DEST_RELATIVE"
 	fi
 
 	cp "$SRC" "$DEST"
-	echo "  install: $(echo "$DEST" | sed "s|$TARGET_ROOT/||")"
+	echo "  install: $DEST_RELATIVE"
 }
 
 copy_managed_file "$TEMPLATES_ROOT/.github/copilot-instructions.md" "$TARGET_ROOT/.github/copilot-instructions.md"
@@ -78,6 +127,11 @@ mkdir -p "$TARGET_ROOT/tools"
 copy_managed_file "$REPO_ROOT/scripts/generate-ai-index.php" "$TARGET_ROOT/tools/generate-ai-index.php"
 copy_managed_file "$REPO_ROOT/scripts/update-ai-index.php" "$TARGET_ROOT/tools/update-ai-index.php"
 
-echo "[mlite-ai-native] Install selesai."
-echo "Backup tersimpan di: $BACKUP_DIR"
-echo "Langkah lanjut: php $TARGET_ROOT/tools/generate-ai-index.php"
+if [ "$DRY_RUN" = true ]; then
+	echo "[mlite-ai-native] DRY-RUN selesai - tidak ada perubahan yang dilakukan"
+	echo "Untuk menjalankan install, gunakan: sh installer/install.sh \"$TARGET_ROOT\""
+else
+	echo "[mlite-ai-native] Install selesai."
+	echo "Backup tersimpan di: $BACKUP_DIR"
+	echo "Langkah lanjut: php $TARGET_ROOT/tools/generate-ai-index.php"
+fi

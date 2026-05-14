@@ -2,17 +2,41 @@
 setlocal enabledelayedexpansion
 
 REM install.bat
-REM mlite-ai-native installer (v1)
-REM dev separate, install merged into mLite root
+set "TARGET_ROOT="
+set DRY_RUN=false
+:parse_args
+if "%~1"=="" goto :args_done
+if /I "%~1"=="--dry-run" (
+	set DRY_RUN=true
+) else if not defined TARGET_ROOT (
+	set "TARGET_ROOT=%~1"
+)
+shift
+goto :parse_args
 
-if "%~1"=="" (
-	echo Usage: installer\install.bat ^<path-to-mlite-root^>
-	exit /b 1
+:args_done
+
+if "%TARGET_ROOT%"=="" (
+	for %%C in ("%~dp0..\..\mLite-6.3.0" "%~dp0..\..\mlite-6.3.0" "%~dp0..\..\mLite" "%~dp0..\..\mlite" "%CD%") do (
+		if exist "%%~fC\index.php" (
+			set "TARGET_ROOT=%%~fC"
+			goto :target_ready
+		)
+	)
+	echo mLite root tidak terdeteksi otomatis.
+	set /p TARGET_ROOT=Masukkan path root mLite:
+	if "!TARGET_ROOT!"=="" (
+		echo Usage: installer\install.bat ^<path-to-mlite-root^> [--dry-run]
+		exit /b 1
+	)
 )
 
-set TARGET_ROOT=%~1
-set REPO_ROOT=%~dp0..
-set TEMPLATES_ROOT=%REPO_ROOT%\templates
+:target_ready
+
+if "%TARGET_ROOT%"=="" (
+	echo ERROR: target root tidak ditemukan.
+	exit /b 1
+)
 
 if not exist "%TARGET_ROOT%" (
 	echo ERROR: target root tidak ditemukan: %TARGET_ROOT%
@@ -28,30 +52,55 @@ for /f "tokens=1-4 delims=/ " %%a in ('date /t') do set D=%%d%%b%%c
 for /f "tokens=1-3 delims=:" %%a in ('time /t') do set T=%%a%%b
 set BACKUP_DIR=%TARGET_ROOT%\.ai-backup\%D%-%T%
 
-mkdir "%BACKUP_DIR%" >nul 2>nul
+if "%DRY_RUN%"=="true" (
+	echo [mlite-ai-native] DRY-RUN mode - preview only, no changes will be made
+) else (
+	mkdir "%BACKUP_DIR%" >nul 2>nul
+)
 
 echo [mlite-ai-native] Install ke: %TARGET_ROOT%
 
-if exist "%TARGET_ROOT%\.github\copilot-instructions.md" (
-	mkdir "%BACKUP_DIR%\.github" >nul 2>nul
-	copy /Y "%TARGET_ROOT%\.github\copilot-instructions.md" "%BACKUP_DIR%\.github\copilot-instructions.md" >nul
+if "%DRY_RUN%"=="true" (
+	echo   [DRY-RUN] install: .github\copilot-instructions.md
+	if exist "%TARGET_ROOT%\.github\copilot-instructions.md" (
+		echo   [DRY-RUN] backup: .github\copilot-instructions.md
+	)
+) else (
+	if exist "%TARGET_ROOT%\.github\copilot-instructions.md" (
+		mkdir "%BACKUP_DIR%\.github" >nul 2>nul
+		copy /Y "%TARGET_ROOT%\.github\copilot-instructions.md" "%BACKUP_DIR%\.github\copilot-instructions.md" >nul
+	)
+	mkdir "%TARGET_ROOT%\.github" >nul 2>nul
+	copy /Y "%TEMPLATES_ROOT%\.github\copilot-instructions.md" "%TARGET_ROOT%\.github\copilot-instructions.md" >nul
+	echo   install: .github\copilot-instructions.md
 )
-mkdir "%TARGET_ROOT%\.github" >nul 2>nul
-copy /Y "%TEMPLATES_ROOT%\.github\copilot-instructions.md" "%TARGET_ROOT%\.github\copilot-instructions.md" >nul
-echo   install: .github\copilot-instructions.md
 
-if exist "%TARGET_ROOT%\CLAUDE.md" (
-	copy /Y "%TARGET_ROOT%\CLAUDE.md" "%BACKUP_DIR%\CLAUDE.md" >nul
+if "%DRY_RUN%"=="true" (
+	echo   [DRY-RUN] install: CLAUDE.md
+	if exist "%TARGET_ROOT%\CLAUDE.md" (
+		echo   [DRY-RUN] backup: CLAUDE.md
+	)
+) else (
+	if exist "%TARGET_ROOT%\CLAUDE.md" (
+		copy /Y "%TARGET_ROOT%\CLAUDE.md" "%BACKUP_DIR%\CLAUDE.md" >nul
+	)
+	copy /Y "%TEMPLATES_ROOT%\CLAUDE.md" "%TARGET_ROOT%\CLAUDE.md" >nul
+	echo   install: CLAUDE.md
 )
-copy /Y "%TEMPLATES_ROOT%\CLAUDE.md" "%TARGET_ROOT%\CLAUDE.md" >nul
-echo   install: CLAUDE.md
 
 mkdir "%TARGET_ROOT%\.ai" >nul 2>nul
-if exist "%TARGET_ROOT%\.ai\PRIORITY.md" (
-	copy /Y "%TARGET_ROOT%\.ai\PRIORITY.md" "%BACKUP_DIR%\PRIORITY.md" >nul
+if "%DRY_RUN%"=="true" (
+	echo   [DRY-RUN] install: .ai\PRIORITY.md
+	if exist "%TARGET_ROOT%\.ai\PRIORITY.md" (
+		echo   [DRY-RUN] backup: .ai\PRIORITY.md
+	)
+) else (
+	if exist "%TARGET_ROOT%\.ai\PRIORITY.md" (
+		copy /Y "%TARGET_ROOT%\.ai\PRIORITY.md" "%BACKUP_DIR%\PRIORITY.md" >nul
+	)
+	copy /Y "%TEMPLATES_ROOT%\.ai\PRIORITY.md" "%TARGET_ROOT%\.ai\PRIORITY.md" >nul
+	echo   install: .ai\PRIORITY.md
 )
-copy /Y "%TEMPLATES_ROOT%\.ai\PRIORITY.md" "%TARGET_ROOT%\.ai\PRIORITY.md" >nul
-echo   install: .ai\PRIORITY.md
 
 if not exist "%TARGET_ROOT%\.ai\CURRENT-TASK.md" (
 	copy /Y "%TEMPLATES_ROOT%\.ai\CURRENT-TASK.md.template" "%TARGET_ROOT%\.ai\CURRENT-TASK.md" >nul
@@ -71,12 +120,22 @@ if not exist "%TARGET_ROOT%\.ai\workflows\vscode-daily-workflow.md" (
 )
 
 mkdir "%TARGET_ROOT%\tools" >nul 2>nul
-copy /Y "%REPO_ROOT%\scripts\generate-ai-index.php" "%TARGET_ROOT%\tools\generate-ai-index.php" >nul
-copy /Y "%REPO_ROOT%\scripts\update-ai-index.php" "%TARGET_ROOT%\tools\update-ai-index.php" >nul
-echo   install: tools\generate-ai-index.php
-echo   install: tools\update-ai-index.php
+if "%DRY_RUN%"=="true" (
+	echo   [DRY-RUN] install: tools\generate-ai-index.php
+	echo   [DRY-RUN] install: tools\update-ai-index.php
+) else (
+	copy /Y "%REPO_ROOT%\scripts\generate-ai-index.php" "%TARGET_ROOT%\tools\generate-ai-index.php" >nul
+	copy /Y "%REPO_ROOT%\scripts\update-ai-index.php" "%TARGET_ROOT%\tools\update-ai-index.php" >nul
+	echo   install: tools\generate-ai-index.php
+	echo   install: tools\update-ai-index.php
+)
 
 echo [mlite-ai-native] Install selesai.
-echo Backup tersimpan di: %BACKUP_DIR%
-echo Langkah lanjut: php %TARGET_ROOT%\tools\generate-ai-index.php
+if "%DRY_RUN%"=="true" (
+	echo DRY-RUN selesai - tidak ada perubahan yang dilakukan
+	echo Untuk menjalankan install, gunakan: installer\install.bat "%TARGET_ROOT%"
+) else (
+	echo Backup tersimpan di: %BACKUP_DIR%
+	echo Langkah lanjut: php %TARGET_ROOT%\tools\generate-ai-index.php
+)
 exit /b 0

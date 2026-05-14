@@ -19,9 +19,17 @@ Reusable AI-Native package untuk mLite 6.x.x.
 - Secondary: Release ZIP.
 
 ## Quick Start (WIP)
-1. Siapkan repo mLite target.
-2. Jalankan installer dari repo ini.
-3. Verifikasi `.ai/`, `.github/copilot-instructions.md`, `CLAUDE.md`, dan scripts terpasang.
+1. Siapkan repo mLite target yang sudah ada.
+2. Clone atau download `mlite-ai-native` di folder mana saja.
+3. Jalankan installer.
+4. Jika path mLite tidak diberikan, installer akan mencoba auto-detect lalu meminta input interaktif bila masih belum ketemu.
+5. Verifikasi `.ai/`, `.github/copilot-instructions.md`, `CLAUDE.md`, dan scripts terpasang.
+
+## Install Examples
+- Windows: `installer\install.bat C:\webapps\mLite-6.3.0`
+- Windows interaktif: `installer\install.bat`
+- Unix/Linux/macOS: `sh installer/install.sh /path/to/mLite`
+- Unix/Linux/macOS interaktif: `sh installer/install.sh`
 
 ## Governance
 - ADR wajib hanya untuk perubahan asumsi inti (struktur template, policy kompatibilitas, format context/rules, model distribusi).
