@@ -82,6 +82,7 @@ call :copy_file "%TEMPLATES_ROOT%\.ai\architecture\bounded-contexts.md" "%TARGET
 call :copy_file "%TEMPLATES_ROOT%\.ai\architecture\overview.md" "%TARGET_ROOT%\.ai\architecture\overview.md" ".ai\architecture\overview.md"
 call :copy_file "%TEMPLATES_ROOT%\.ai\architecture\system-layers.md" "%TARGET_ROOT%\.ai\architecture\system-layers.md" ".ai\architecture\system-layers.md"
 call :copy_file "%TEMPLATES_ROOT%\.ai\context\_template.context.md" "%TARGET_ROOT%\.ai\context\_template.context.md" ".ai\context\_template.context.md"
+call :copy_file "%TEMPLATES_ROOT%\.ai\context\bpjs_emr.context.md" "%TARGET_ROOT%\.ai\context\bpjs_emr.context.md" ".ai\context\bpjs_emr.context.md"
 call :copy_file "%TEMPLATES_ROOT%\.ai\context\bpjs.context.md" "%TARGET_ROOT%\.ai\context\bpjs.context.md" ".ai\context\bpjs.context.md"
 call :copy_file "%TEMPLATES_ROOT%\.ai\context\farmasi.context.md" "%TARGET_ROOT%\.ai\context\farmasi.context.md" ".ai\context\farmasi.context.md"
 call :copy_file "%TEMPLATES_ROOT%\.ai\context\igd.context.md" "%TARGET_ROOT%\.ai\context\igd.context.md" ".ai\context\igd.context.md"
@@ -95,6 +96,7 @@ call :copy_file "%TEMPLATES_ROOT%\.ai\context\radiologi.context.md" "%TARGET_ROO
 call :copy_file "%TEMPLATES_ROOT%\.ai\context\rawat_inap.context.md" "%TARGET_ROOT%\.ai\context\rawat_inap.context.md" ".ai\context\rawat_inap.context.md"
 call :copy_file "%TEMPLATES_ROOT%\.ai\context\rawat_jalan.context.md" "%TARGET_ROOT%\.ai\context\rawat_jalan.context.md" ".ai\context\rawat_jalan.context.md"
 call :copy_file "%TEMPLATES_ROOT%\.ai\context\satu_sehat.context.md" "%TARGET_ROOT%\.ai\context\satu_sehat.context.md" ".ai\context\satu_sehat.context.md"
+call :copy_file "%TEMPLATES_ROOT%\.ai\context\settings.context.md" "%TARGET_ROOT%\.ai\context\settings.context.md" ".ai\context\settings.context.md"
 call :copy_file "%TEMPLATES_ROOT%\.ai\context\vclaim.context.md" "%TARGET_ROOT%\.ai\context\vclaim.context.md" ".ai\context\vclaim.context.md"
 call :copy_file "%TEMPLATES_ROOT%\.ai\decisions\ADR-000-template.md" "%TARGET_ROOT%\.ai\decisions\ADR-000-template.md" ".ai\decisions\ADR-000-template.md"
 call :copy_file "%TEMPLATES_ROOT%\.ai\decisions\ADR-001-no_rkm_medis-immutable.md" "%TARGET_ROOT%\.ai\decisions\ADR-001-no_rkm_medis-immutable.md" ".ai\decisions\ADR-001-no_rkm_medis-immutable.md"
@@ -128,6 +130,7 @@ call :copy_file "%TEMPLATES_ROOT%\.ai\workflows\vscode-daily-workflow.md" "%TARG
 call :copy_file "%TEMPLATES_ROOT%\.ai\index\README.md" "%TARGET_ROOT%\.ai\index\README.md" ".ai\index\README.md"
 
 call :copy_file "%TEMPLATES_ROOT%\plugins\pasien\README.ai.md" "%TARGET_ROOT%\plugins\pasien\README.ai.md" "plugins\pasien\README.ai.md"
+call :copy_file "%TEMPLATES_ROOT%\plugins\bpjs_emr\README.ai.md" "%TARGET_ROOT%\plugins\bpjs_emr\README.ai.md" "plugins\bpjs_emr\README.ai.md"
 call :copy_file "%TEMPLATES_ROOT%\plugins\rawat_jalan\README.ai.md" "%TARGET_ROOT%\plugins\rawat_jalan\README.ai.md" "plugins\rawat_jalan\README.ai.md"
 call :copy_file "%TEMPLATES_ROOT%\plugins\rawat_inap\README.ai.md" "%TARGET_ROOT%\plugins\rawat_inap\README.ai.md" "plugins\rawat_inap\README.ai.md"
 call :copy_file "%TEMPLATES_ROOT%\plugins\igd\README.ai.md" "%TARGET_ROOT%\plugins\igd\README.ai.md" "plugins\igd\README.ai.md"
@@ -136,6 +139,7 @@ call :copy_file "%TEMPLATES_ROOT%\plugins\laboratorium\README.ai.md" "%TARGET_RO
 call :copy_file "%TEMPLATES_ROOT%\plugins\laporan\README.ai.md" "%TARGET_ROOT%\plugins\laporan\README.ai.md" "plugins\laporan\README.ai.md"
 call :copy_file "%TEMPLATES_ROOT%\plugins\kasir_rawat_jalan\README.ai.md" "%TARGET_ROOT%\plugins\kasir_rawat_jalan\README.ai.md" "plugins\kasir_rawat_jalan\README.ai.md"
 call :copy_file "%TEMPLATES_ROOT%\plugins\kasir_rawat_inap\README.ai.md" "%TARGET_ROOT%\plugins\kasir_rawat_inap\README.ai.md" "plugins\kasir_rawat_inap\README.ai.md"
+call :copy_file "%TEMPLATES_ROOT%\plugins\settings\README.ai.md" "%TARGET_ROOT%\plugins\settings\README.ai.md" "plugins\settings\README.ai.md"
 call :copy_file "%TEMPLATES_ROOT%\plugins\vclaim\README.ai.md" "%TARGET_ROOT%\plugins\vclaim\README.ai.md" "plugins\vclaim\README.ai.md"
 call :copy_file "%TEMPLATES_ROOT%\plugins\satu_sehat\README.ai.md" "%TARGET_ROOT%\plugins\satu_sehat\README.ai.md" "plugins\satu_sehat\README.ai.md"
 
@@ -238,13 +242,13 @@ for /f %%N in ('dir /b /a-d "%TARGET_ROOT%\.ai\context\*.context.md" 2^>nul ^| f
 set "PLUGIN_README_COUNT=0"
 for /r "%TARGET_ROOT%\plugins" %%F in (README.ai.md) do set /a PLUGIN_README_COUNT+=1
 
-if %CTX_COUNT% LSS 15 (
-	echo   [ERROR] jumlah context pack kurang. Ditemukan: %CTX_COUNT%, minimal: 15
+if %CTX_COUNT% LSS 17 (
+	echo   [ERROR] jumlah context pack kurang. Ditemukan: %CTX_COUNT%, minimal: 17
 	exit /b 1
 )
 
-if %PLUGIN_README_COUNT% LSS 11 (
-	echo   [ERROR] jumlah plugin README.ai.md kurang. Ditemukan: %PLUGIN_README_COUNT%, minimal: 11
+if %PLUGIN_README_COUNT% LSS 13 (
+	echo   [ERROR] jumlah plugin README.ai.md kurang. Ditemukan: %PLUGIN_README_COUNT%, minimal: 13
 	exit /b 1
 )
 

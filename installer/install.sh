@@ -161,13 +161,13 @@ verify_post_install() {
 	CTX_COUNT=$(find "$TARGET_ROOT/.ai/context" -type f -name "*.context.md" 2>/dev/null | wc -l | tr -d ' ')
 	PLUGIN_README_COUNT=$(find "$TARGET_ROOT/plugins" -type f -name "README.ai.md" 2>/dev/null | wc -l | tr -d ' ')
 
-	if [ "$CTX_COUNT" -lt 15 ]; then
-		echo "  [ERROR] jumlah context pack kurang. Ditemukan: $CTX_COUNT, minimal: 15"
+	if [ "$CTX_COUNT" -lt 17 ]; then
+		echo "  [ERROR] jumlah context pack kurang. Ditemukan: $CTX_COUNT, minimal: 17"
 		exit 1
 	fi
 
-	if [ "$PLUGIN_README_COUNT" -lt 11 ]; then
-		echo "  [ERROR] jumlah plugin README.ai.md kurang. Ditemukan: $PLUGIN_README_COUNT, minimal: 11"
+	if [ "$PLUGIN_README_COUNT" -lt 13 ]; then
+		echo "  [ERROR] jumlah plugin README.ai.md kurang. Ditemukan: $PLUGIN_README_COUNT, minimal: 13"
 		exit 1
 	fi
 
