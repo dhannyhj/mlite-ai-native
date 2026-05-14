@@ -21,7 +21,3 @@ Kebanyakan plugin mengikuti pola:
 
 Sebagian plugin memiliki file tambahan domain-spesifik, misal `Site.php`, `Kyc.php`, atau folder `src/`.
 
-## Prinsip Fase 1
-- Dokumentasi harus markdown-first, ringkas, dan operasional.
-- Jangan ubah business logic.
-- Jangan menambah automation, parser, MCP, atau semantic engine.
