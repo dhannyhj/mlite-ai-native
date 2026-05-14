@@ -1,0 +1,13 @@
+repo_name: mlite-ai-native
+support:
+  mlite_major: 6
+  baseline: 6.3.0
+install:
+  mode: merged-into-mlite-root
+  overwrite_policy: managed-only
+  backup_on_conflict: true
+paths:
+  templates_root: templates
+  scripts_root: scripts
+  installer_root: installer
+  docs_root: docs

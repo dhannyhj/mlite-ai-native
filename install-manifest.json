@@ -1,0 +1,15 @@
+{
+  "manifest_version": "1.0",
+  "managed_files": [
+    "templates/.github/copilot-instructions.md",
+    "templates/CLAUDE.md",
+    "templates/.ai/PRIORITY.md",
+    "templates/.ai/CURRENT-TASK.md.template",
+    "templates/.ai/context/_template.context.md",
+    "templates/.ai/workflows/vscode-daily-workflow.md",
+    "scripts/generate-ai-index.php",
+    "scripts/update-ai-index.php",
+    "installer/install.sh",
+    "installer/install.bat"
+  ]
+}
