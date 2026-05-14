@@ -26,7 +26,7 @@ Paket ini tidak melakukan:
 ## Requirements
 
 ### Wajib
-- Repo mLite target sudah ada dan valid (memiliki file index.php di root).
+- Repo mLite target sudah ada dan valid (memiliki file index.php di root). Lihat [github.com/basoro/mlite](https://github.com/basoro/mlite) untuk detail mLite.
 - PHP CLI tersedia untuk generate index pasca-install.
 
 ### Opsional
