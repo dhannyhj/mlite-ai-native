@@ -23,7 +23,8 @@ Reusable AI-Native package untuk mLite 6.x.x.
 2. Clone atau download `mlite-ai-native` di folder mana saja.
 3. Jalankan installer.
 4. Jika path mLite tidak diberikan, installer akan mencoba auto-detect lalu meminta input interaktif bila masih belum ketemu.
-5. Verifikasi `.ai/`, `.github/copilot-instructions.md`, `CLAUDE.md`, dan scripts terpasang.
+5. Setelah file disalin, installer akan menanyakan apakah index mau digenerate sekarang atau nanti manual.
+6. Verifikasi `.ai/`, `.github/copilot-instructions.md`, `CLAUDE.md`, dan scripts terpasang.
 
 ## Install Examples
 - Windows: `installer\install.bat C:\webapps\mLite-6.3.0`

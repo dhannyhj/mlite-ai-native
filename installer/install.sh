@@ -88,40 +88,98 @@ copy_managed_file() {
 		return
 	fi
 
+	if [ ! -f "$SRC" ]; then
+		echo "  [ERROR] source tidak ditemukan: $SRC"
+		exit 1
+	fi
+
 	DEST_DIR="$(dirname "$DEST")"
 	mkdir -p "$DEST_DIR"
 
 	if [ -f "$DEST" ]; then
 		mkdir -p "$BACKUP_DIR/$(dirname "$DEST_RELATIVE")"
-		cp "$DEST" "$BACKUP_DIR/$DEST_RELATIVE"
+		if ! cp "$DEST" "$BACKUP_DIR/$DEST_RELATIVE"; then
+			echo "  [ERROR] gagal backup: $DEST_RELATIVE"
+			exit 1
+		fi
 		echo "  backup: $DEST_RELATIVE"
 	fi
 
-	cp "$SRC" "$DEST"
+	if ! cp "$SRC" "$DEST"; then
+		echo "  [ERROR] gagal install: $DEST_RELATIVE"
+		exit 1
+	fi
 	echo "  install: $DEST_RELATIVE"
+}
+
+copy_ai_tree() {
+	if [ ! -d "$TEMPLATES_ROOT/.ai" ]; then
+		echo "ERROR: templates/.ai tidak ditemukan"
+		exit 1
+	fi
+
+	find "$TEMPLATES_ROOT/.ai" -type f | while IFS= read -r src; do
+		relative_path="${src#"$TEMPLATES_ROOT/.ai/"}"
+		copy_managed_file "$src" "$TARGET_ROOT/.ai/$relative_path"
+	done
+}
+
+copy_plugin_readmes() {
+	if [ ! -d "$TEMPLATES_ROOT/plugins" ]; then
+		return
+	fi
+
+	find "$TEMPLATES_ROOT/plugins" -type f -name "README.ai.md" | while IFS= read -r src; do
+		relative_path="${src#"$TEMPLATES_ROOT/plugins/"}"
+		copy_managed_file "$src" "$TARGET_ROOT/plugins/$relative_path"
+	done
+}
+
+verify_post_install() {
+	echo "[mlite-ai-native] Verifikasi pasca-install..."
+
+	if [ ! -f "$TARGET_ROOT/.github/copilot-instructions.md" ]; then
+		echo "  [ERROR] file wajib tidak ditemukan: .github/copilot-instructions.md"
+		exit 1
+	fi
+
+	if [ ! -f "$TARGET_ROOT/CLAUDE.md" ]; then
+		echo "  [ERROR] file wajib tidak ditemukan: CLAUDE.md"
+		exit 1
+	fi
+
+	if [ ! -f "$TARGET_ROOT/tools/generate-ai-index.php" ]; then
+		echo "  [ERROR] file wajib tidak ditemukan: tools/generate-ai-index.php"
+		exit 1
+	fi
+
+	if [ ! -f "$TARGET_ROOT/tools/update-ai-index.php" ]; then
+		echo "  [ERROR] file wajib tidak ditemukan: tools/update-ai-index.php"
+		exit 1
+	fi
+
+	CTX_COUNT=$(find "$TARGET_ROOT/.ai/context" -type f -name "*.context.md" 2>/dev/null | wc -l | tr -d ' ')
+	PLUGIN_README_COUNT=$(find "$TARGET_ROOT/plugins" -type f -name "README.ai.md" 2>/dev/null | wc -l | tr -d ' ')
+
+	if [ "$CTX_COUNT" -lt 15 ]; then
+		echo "  [ERROR] jumlah context pack kurang. Ditemukan: $CTX_COUNT, minimal: 15"
+		exit 1
+	fi
+
+	if [ "$PLUGIN_README_COUNT" -lt 11 ]; then
+		echo "  [ERROR] jumlah plugin README.ai.md kurang. Ditemukan: $PLUGIN_README_COUNT, minimal: 11"
+		exit 1
+	fi
+
+	echo "  [OK] context pack: $CTX_COUNT"
+	echo "  [OK] plugin README.ai.md: $PLUGIN_README_COUNT"
+	echo "  [OK] tools script terpasang"
 }
 
 copy_managed_file "$TEMPLATES_ROOT/.github/copilot-instructions.md" "$TARGET_ROOT/.github/copilot-instructions.md"
 copy_managed_file "$TEMPLATES_ROOT/CLAUDE.md" "$TARGET_ROOT/CLAUDE.md"
-copy_managed_file "$TEMPLATES_ROOT/.ai/PRIORITY.md" "$TARGET_ROOT/.ai/PRIORITY.md"
-
-if [ ! -f "$TARGET_ROOT/.ai/CURRENT-TASK.md" ]; then
-	mkdir -p "$TARGET_ROOT/.ai"
-	cp "$TEMPLATES_ROOT/.ai/CURRENT-TASK.md.template" "$TARGET_ROOT/.ai/CURRENT-TASK.md"
-	echo "  install: .ai/CURRENT-TASK.md"
-fi
-
-if [ ! -f "$TARGET_ROOT/.ai/context/_template.context.md" ]; then
-	mkdir -p "$TARGET_ROOT/.ai/context"
-	cp "$TEMPLATES_ROOT/.ai/context/_template.context.md" "$TARGET_ROOT/.ai/context/_template.context.md"
-	echo "  install: .ai/context/_template.context.md"
-fi
-
-if [ ! -f "$TARGET_ROOT/.ai/workflows/vscode-daily-workflow.md" ]; then
-	mkdir -p "$TARGET_ROOT/.ai/workflows"
-	cp "$TEMPLATES_ROOT/.ai/workflows/vscode-daily-workflow.md" "$TARGET_ROOT/.ai/workflows/vscode-daily-workflow.md"
-	echo "  install: .ai/workflows/vscode-daily-workflow.md"
-fi
+copy_ai_tree
+copy_plugin_readmes
 
 mkdir -p "$TARGET_ROOT/tools"
 copy_managed_file "$REPO_ROOT/scripts/generate-ai-index.php" "$TARGET_ROOT/tools/generate-ai-index.php"
@@ -131,7 +189,17 @@ if [ "$DRY_RUN" = true ]; then
 	echo "[mlite-ai-native] DRY-RUN selesai - tidak ada perubahan yang dilakukan"
 	echo "Untuk menjalankan install, gunakan: sh installer/install.sh \"$TARGET_ROOT\""
 else
+	verify_post_install
 	echo "[mlite-ai-native] Install selesai."
 	echo "Backup tersimpan di: $BACKUP_DIR"
-	echo "Langkah lanjut: php $TARGET_ROOT/tools/generate-ai-index.php"
+	printf "Jalankan generate index sekarang? [Y/n]: "
+	IFS= read -r GENERATE_NOW
+	case "$GENERATE_NOW" in
+		[Nn]*)
+			echo "Langkah lanjut manual: php $TARGET_ROOT/tools/generate-ai-index.php"
+			;;
+		*)
+			php "$TARGET_ROOT/tools/generate-ai-index.php"
+			;;
+	esac
 fi

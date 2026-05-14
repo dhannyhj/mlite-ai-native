@@ -1,8 +1,9 @@
 ---
 module: nama_modul
 last_updated: YYYY-MM-DD
+updated_by: nama
 status: current
-review_trigger: perubahan flow utama atau struktur tabel terkait
+review_trigger: perubahan alur utama atau perubahan tabel utama modul
 ---
 
 # Context: nama_modul
@@ -10,21 +11,31 @@ review_trigger: perubahan flow utama atau struktur tabel terkait
 ## Lokasi
 - Plugin:
 - Controller utama:
-- View:
+- View utama:
 
 ## Fungsi Bisnis
 
-## Dependensi Utama
+## Tabel Database Utama
+- 
 
-## Tabel Utama
+## Depends On
+- 
 
-## Risk Level
-- LOW | MEDIUM | HIGH | CRITICAL
+## Used By
+- 
+
+## Entry Points
+- 
 
 ## Critical Rules
+- 
 
-## Known Bugs / Traps
+## Known Bugs atau Traps
+- 
+
+## Related ADR
+- 
 
 ## Known Analysis Results
 | Pertanyaan | Kesimpulan | Tanggal |
-|------------|------------|---------|
+|---|---|---|
